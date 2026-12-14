@@ -33,7 +33,8 @@ and allow commercial, closed-source redistribution with notices.
 | packaging | 26.4 | Apache-2.0 OR BSD-2-Clause | |
 | tzdata | 2026.6 | Apache-2.0 | |
 
-The renderer is optional: `rcdrift simulate --render` fails cleanly (exit 3) without it.
+The renderer is optional at runtime: `rcdrift simulate --render` fails cleanly (exit 3)
+without it. The `dev` extra includes `viz` so development always type-checks and tests it.
 No GPL/AGPL code was added. Cost: $0.
 
 ## Candidates for later phases (NOT yet added; status = to verify)

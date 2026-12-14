@@ -22,6 +22,7 @@ dev = [
   "pytest>=8",            # MIT
   "ruff>=0.6",            # MIT
   "mypy>=1.10",           # MIT
+  "rcdrift[viz]",         # so type checks and render tests always run in development
 ]
 
 [project.scripts]

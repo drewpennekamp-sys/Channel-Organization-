@@ -85,6 +85,10 @@ progress update 119 µs; export 4.04 MB in 0.19 s; peak 9.9 MiB.
   collinear straights were reported as self-intersections; open-course ends gave false
   off-track. All fixed and covered by tests.
 - The off-track excursion peaked at ~3.7 g. The ramp was lengthened (now ≤ 1.5 g).
+- A clean clone with only `.[dev]` failed mypy (matplotlib missing), and render tests would have
+  been skipped. `dev` now includes the `viz` extra. Re-verified from a fresh clone: all four
+  checks pass with 0 skipped. A core-only install (`pip install -e .`) simulates and exports.
+  `--render` exits with code 3 and a clear message.
 
 ## Outstanding
 - Phases 3–14 (see `BUILD_PLAN.md`). Next: Phase 3, production camera calibration.

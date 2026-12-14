@@ -1,4 +1,4 @@
-# Data contracts (schema 0.1.0)
+# Data contracts (schema 0.2.0)
 
 Code: `src/rcdrift/contracts/`. Tests: `tests/contracts/test_contracts.py`.
 
@@ -44,7 +44,22 @@ Code: `src/rcdrift/contracts/`. Tests: `tests/contracts/test_contracts.py`.
 | `ResultEntry`, `CompetitionResult` | Rankings | final results require a reviewer and no pending reviews |
 | `ReplayMetadata` | Recorded video + telemetry | relative paths only, no `..`, no drive letters |
 
+## 0.2.0 changes (Phase 2, additive: 0.1.x payloads still validate)
+| Contract | Change |
+|---|---|
+| `TimeDomain` (new enum) | `capture_monotonic` (real capture), `media` (file PTS), `simulation` (ns since scenario start) |
+| `FrameMetadata` | new `time_domain`, default `capture_monotonic` (0.1.0 payloads load unchanged, tested) |
+| `TrackMap` | new optional `centerline_closed`, `centerline_width_left_m`, `centerline_width_right_m` (one per centreline vertex, validated) and `origin` |
+| `VehicleFootprint` (new) | centre, heading, length, width and corners (FL, FR, RR, RL) of the plan-view rectangle |
+| `ProgressStatus`, `CourseProgressEstimate` (new, `course.py`) | progress with explicit `locked/uncertain/lost/off_course`. `lost` carries no progress, `locked` requires it |
+| `VehicleObservation`, `ObservationFrame` (new, `observation.py`) | what a perception stage emits: neutral label, identity confidence, optional position/heading with sigmas, 180° ambiguity flag, dimensions, appearance signature; must contain a position or a heading, and a position needs a sigma |
+| `MeasurementEventKind`, `MeasurementEvent` (new, `events.py`) | factual, explainable events with measurements and **no points** |
+
+Simulator-only models (`simulator/ground_truth.py`: `GroundTruthFrame`, `GroundTruthVehicle`,
+`GroundTruthPair`, `PrescribedInputs`) follow the same frozen-pydantic rules but are **not**
+production contracts. Production code must not import them.
+
 ## Planned (not yet implemented)
 - Explicit `TandemPair` / `BattleResult` contracts (Phase 9).
 - A height-aware camera pose (extrinsics) contract for parallax compensation (Phase 3).
-- A `SimulatorScenario` manifest (Phase 2, see `simulator-spec.md`).
+- A formal schema for the simulator run `manifest.json` (currently documented in `simulator.md`).

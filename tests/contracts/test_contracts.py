@@ -295,3 +295,14 @@ def test_replay_paths_are_relative() -> None:
             ReplayMetadata(replay_id="rp1", session_id="s1", run_id="r1",
                            source_ids=("cam-1",), video_relpath=bad, start_ts_ns=0,
                            end_ts_ns=10, frame_count=1, origin=DataOrigin.REAL)
+
+
+def test_schema_0_1_frame_metadata_still_loads() -> None:
+    """0.2.0 is additive: a 0.1.0 FrameMetadata without time_domain still validates."""
+    from rcdrift.contracts import FrameMetadata, TimeDomain
+
+    fm = FrameMetadata.model_validate({
+        "schema_version": "0.1.0", "source_id": "cam-1", "source_kind": "video_file",
+        "origin": "real", "frame_index": 3, "capture_ts_ns": 1000, "width": 640,
+        "height": 480, "pixel_format": "bgr8"})
+    assert fm.time_domain == TimeDomain.CAPTURE_MONOTONIC

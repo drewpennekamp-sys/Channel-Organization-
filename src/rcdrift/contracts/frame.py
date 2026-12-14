@@ -10,7 +10,7 @@ import numpy as np
 import numpy.typing as npt
 from pydantic import Field
 
-from rcdrift.contracts.base import Contract, DataOrigin, Identifier, TimestampNs
+from rcdrift.contracts.base import Contract, DataOrigin, Identifier, TimeDomain, TimestampNs
 
 
 class FrameSourceKind(StrEnum):
@@ -35,7 +35,11 @@ class FrameMetadata(Contract):
     source_kind: FrameSourceKind
     origin: DataOrigin
     frame_index: int = Field(ge=0, description="Index assigned by the source, gaps allowed.")
-    capture_ts_ns: TimestampNs = Field(description="Monotonic capture time of exposure.")
+    capture_ts_ns: TimestampNs = Field(description="Capture time of exposure, in time_domain.")
+    time_domain: TimeDomain = Field(
+        default=TimeDomain.CAPTURE_MONOTONIC,
+        description="Clock of capture_ts_ns (added in schema 0.2.0; default = 0.1.0 meaning).",
+    )
     wall_clock_utc: datetime | None = None
     width: int = Field(gt=0)
     height: int = Field(gt=0)

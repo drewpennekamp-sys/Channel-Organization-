@@ -16,6 +16,26 @@ before commercial release.
 | pydantic / pydantic-core | contracts | MIT | OK |
 | pytest, ruff, mypy, hatchling | dev only (not shipped) | MIT | OK |
 
+### Optional `viz` extra (simulator rendering only; not needed by the core product)
+Checked 2026-12-14 from the installed packages' metadata (exact versions below). All are permissive
+and allow commercial, closed-source redistribution with notices.
+
+| Component | Version | Licence | Notes |
+|---|---|---|---|
+| matplotlib | 3.11.2 | Matplotlib License (PSF-based, BSD-compatible) | bundled fonts: DejaVu (Bitstream Vera / public-domain changes) and STIX (SIL OFL 1.1). Ship notices if redistributed |
+| pillow | 13.0.0 | MIT-CMU (HPND) | wheels bundle libjpeg-turbo, libpng, zlib, libtiff, libwebp, freetype etc. (permissive); verify at packaging time |
+| contourpy | 1.4.0 | BSD-3-Clause | |
+| cycler | 0.12.1 | BSD-3-Clause | |
+| fonttools | 4.69.1 | MIT | |
+| kiwisolver | 1.5.1 | BSD-3-Clause (Kiwi licence) | |
+| pyparsing | 3.3.3 | MIT | |
+| python-dateutil | 4.0.0 | BSD-3-Clause | |
+| packaging | 26.4 | Apache-2.0 OR BSD-2-Clause | |
+| tzdata | 2026.6 | Apache-2.0 | |
+
+The renderer is optional: `rcdrift simulate --render` fails cleanly (exit 3) without it.
+No GPL/AGPL code was added. Cost: $0.
+
 ## Candidates for later phases (NOT yet added; status = to verify)
 | Component | Intended use | Licence (expected) | Notes / risks |
 |---|---|---|---|

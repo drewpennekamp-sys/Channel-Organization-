@@ -53,8 +53,15 @@ Many motorsport texts define the slip angle as `beta = course - heading`. That i
   (`project_point_to_polyline`).
 - `signed_offset`: **positive = left of the direction of travel along the reference**.
 - On courses where sections pass close to each other, a pure nearest-point projection can jump
-  between sections. The progress tracker must constrain the search to a window around the
-  previous progress. This is Phase 4/7 work.
+  between sections. `rcdrift.engine.measurement.progress.ProgressTracker` therefore searches a
+  motion-limited window around the previous progress, flags `uncertain` when a nearby section
+  competes, and re-acquires after `lost` only when the match is unambiguous.
+- **Open courses** extend straight beyond both ends. Before the start, progress is negative.
+  Past the finish it exceeds the length. The lateral offset there is the perpendicular
+  distance from the extended line, with the same left-positive sign. **Closed courses** wrap
+  progress modulo the length. The tracker unwraps laps.
+- Curvature is positive for left (counter-clockwise) turns. A left-turning corner has its
+  inside on the +offset side.
 
 ## Image frame (I)
 - Pixel coordinates `(u, v)`: u to the right, v **down**, and (0, 0) is the **centre** of the

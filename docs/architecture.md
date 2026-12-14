@@ -36,10 +36,12 @@ when they get real code.
 
 ```
 src/rcdrift/
-  core/            ✅ units, angles, geometry, kinematics (pure maths)
-  contracts/       ✅ typed, versioned data contracts
-  cli.py           ✅ `rcdrift smoke`, `rcdrift version`
-  simulator/       ⏳ Phase 2: procedural tracks, kinematic drift cars, camera projection
+  core/            ✅ units, angles, geometry, kinematics, polygon, footprint, course (pure maths)
+  contracts/       ✅ typed, versioned data contracts (schema 0.2.0)
+  interfaces.py    ✅ Protocols for independent optimiser/measurement/scoring work
+  cli.py           ✅ `rcdrift smoke`, `rcdrift version`, `rcdrift simulate`
+  simulator/       ✅ Phase 2: tracks, prescribed kinematics, scenarios, corruption, camera,
+                      export, optional rendering (testing oracle; never imported by production)
   engine/
     camera/        ⏳ Phase 10: capture sources, bounded queues, health monitoring
     calibration/   ⏳ Phase 3: homography, intrinsics, hold-out validation
@@ -48,14 +50,14 @@ src/rcdrift/
     detection/     ⏳ Phase 6 (must not import simulator)
     pose_estimation/ ⏳ Phase 6
     tracking/      ⏳ Phase 6
-    measurement/   ⏳ Phase 7
+    measurement/   ✅ progress tracker (Phase 2) · ⏳ rest in Phase 7
     scoring/       ⏳ Phase 8
     tandem/        ⏳ Phase 9
     replay/        ⏳ Phase 11
   backend/         ⏳ Phase 11: FastAPI on 127.0.0.1, WebSocket telemetry, SQLite
 frontend/, desktop/ ⏳ Phase 11: React + TypeScript, Electron shell (to be confirmed by an ADR)
 training/          ⏳ Phase 6: datasets, annotation, model training/export (ONNX)
-benchmarks/        ⏳ Phase 6+: accuracy and latency benchmarks with recorded hardware specs
+benchmarks/        ✅ simulator benchmarks · ⏳ Phase 6+: accuracy and latency with recorded hardware
 ```
 This is a single installable `src/` package instead of top-level `engine/`, `simulator/`... folders.
 That means one import root, no `sys.path` hacks, and clean Windows packaging (ADR-002).
@@ -99,3 +101,33 @@ availability on Windows for OpenCV/ONNX Runtime/PyTorch.
 
 **ADR-008 — Canonical agent instructions in AGENTS.md, imported by CLAUDE.md.** *Why:* one
 source of truth for every coding agent.
+
+**ADR-009 — Prescribed-trajectory kinematic simulator, not a dynamics model (Phase 2).**
+The scenario prescribes progress s(t), line offset n(s) and sideslip β(s). Position,
+velocity, acceleration, heading and yaw rate are then derived in closed form. *Why:* exact,
+deterministic ground truth with no integration drift, and every scenario property is directly
+controllable. *Cost:* no tyre or force realism. A plausibility envelope is reported per run
+instead (`simulator.md`).
+
+**ADR-010 — Curvature-continuous tracks via centred clothoid transitions.** Curvature jumps
+at primitive joints are replaced by linear-curvature ramps centred on each joint (a box filter
+on κ). *Why:* with constant curvature per piece, an offset driving line's speed
+`ṡ(1−κn)` jumped at every joint, an implicit infinite acceleration that an independent
+finite-difference test exposed. Centring preserves length, turning and joint positions,
+so closure is unchanged.
+
+**ADR-011 — Shared geometry lives in `core`, measurement helpers in `engine`.** Course
+projection, footprint geometry and polygon distance are pure maths used by the simulator *and*
+by future production measurement. The simulator depends on them, never the reverse. Tests
+enforce no package-level import cycles and no simulator imports from `engine`, `contracts`,
+`core` or `interfaces`.
+
+**ADR-012 — Ground truth and observations are separate streams.** Observations are generated
+*from* ground truth by a seeded corruption stage, written to a separate directory, use
+neutral labels and shuffled order, and leave missing data missing. A `CorruptionLog` on the
+ground-truth side records exactly what was done. *Why:* trackers and scorers can be graded
+honestly without access to the oracle.
+
+**ADR-013 — Optional visualisation extra.** matplotlib (+ Pillow) is installed only through
+the `viz` extra and imported lazily. *Why:* the core product stays dependency-light, and
+rendering is a developer aid, not a product feature.

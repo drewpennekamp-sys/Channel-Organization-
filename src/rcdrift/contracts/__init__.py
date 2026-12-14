@@ -9,6 +9,7 @@ from rcdrift.contracts.base import (
     DataOrigin,
     MeasurementSource,
     ReviewStatus,
+    TimeDomain,
 )
 from rcdrift.contracts.camera import (
     CalibrationMethod,
@@ -17,7 +18,10 @@ from rcdrift.contracts.camera import (
     CameraIntrinsics,
     CameraProfile,
 )
+from rcdrift.contracts.course import CourseProgressEstimate, ProgressStatus
+from rcdrift.contracts.events import MeasurementEvent, MeasurementEventKind
 from rcdrift.contracts.frame import FrameMetadata, FramePacket, FrameSourceKind, PixelFormat
+from rcdrift.contracts.observation import ObservationFrame, VehicleObservation
 from rcdrift.contracts.reference import ReferenceMethod, ReferenceSample, ReferenceTrajectory
 from rcdrift.contracts.replay import ReplayMetadata
 from rcdrift.contracts.scoring import (
@@ -49,6 +53,7 @@ from rcdrift.contracts.vehicle import (
     OrientedBoxPx,
     ReviewInterval,
     VehicleDetection,
+    VehicleFootprint,
     VehiclePose,
     VehicleTrack,
     WorldVehicleState,
@@ -67,6 +72,7 @@ __all__ = [
     "CompetitionResult",
     "Contract",
     "CourseGate",
+    "CourseProgressEstimate",
     "CriterionKind",
     "DataOrigin",
     "FrameMetadata",
@@ -77,9 +83,13 @@ __all__ = [
     "JudgingMode",
     "JudgingSession",
     "Keypoint",
+    "MeasurementEvent",
+    "MeasurementEventKind",
     "MeasurementSource",
+    "ObservationFrame",
     "OrientedBoxPx",
     "PixelFormat",
+    "ProgressStatus",
     "ReferenceMethod",
     "ReferenceSample",
     "ReferenceTrajectory",
@@ -93,10 +103,13 @@ __all__ = [
     "ScoreSnapshot",
     "ScoringCriterion",
     "SessionStatus",
+    "TimeDomain",
     "TrackBoundary",
     "TrackMap",
     "TrackMapStatus",
     "VehicleDetection",
+    "VehicleFootprint",
+    "VehicleObservation",
     "VehiclePose",
     "VehicleTrack",
     "WorldVehicleState",

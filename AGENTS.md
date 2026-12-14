@@ -89,4 +89,6 @@ Do not move to a later phase until the validation gate in `BUILD_PLAN.md` for th
 phase is met. Don't create empty placeholder modules to make the tree look complete.
 
 ## 5. Current priority
-Phase 2: the mathematical drift simulator, as specified in `docs/simulator-spec.md`.
+Phase 3: production camera calibration (see `BUILD_PLAN.md`). The Phase 2 simulator
+(`docs/simulator.md`) is the test oracle. Use its calibration fixtures and roof projections,
+but never import `rcdrift.simulator` from `rcdrift/engine`.

@@ -6,7 +6,7 @@ start a phase until the previous gate passes, except where an item is marked "pa
 | # | Phase | Key deliverables | Gate |
 |---|---|---|---|
 | 1 | Foundation | package, contracts, core maths, tests, docs | G1 ✅ |
-| 2 | Mathematical simulator | `docs/simulator-spec.md` | G2 |
+| 2 | Mathematical simulator | `docs/simulator.md` (spec: `docs/simulator-spec.md`) | G2 ✅ (Linux) |
 | 3 | Calibration & metric coordinates | homography (DLT + normalisation, RANSAC), undistortion, hold-out validation, camera pose for height compensation, ArUco/manual-point calibration, camera-movement detection | G3 |
 | 4 | Track mapping | background model, surface segmentation (classical first), boundaries, skeleton centreline, operator editor data model, versioned TrackMap storage | G4 |
 | 5 | Ideal line | A geometric (spline + constraint optimisation on the distance field), B expert runs aligned by course progress with robust statistics, C hybrid; approval + lock | G5 |
@@ -20,19 +20,24 @@ start a phase until the previous gate passes, except where an item is marked "pa
 | 13 | Private track beta | permissioned real events | — |
 | 14 | Commercial | Windows installer, code signing, offline-capable licensing, notices | legal review |
 
-## Phase 2 (next) — breakdown and order
-1. `simulator/rng.py` and the determinism harness (hash test scaffold).
-2. `core/geometry`: oriented-rectangle distance (separating axis), polygon area/contains, needed by
-   tandem and clipping zones. Hand-derived tests.
-3. `simulator/track.py`: primitives, sampling, offsets, self-intersection rejection, TrackMap export.
-4. `simulator/profiles.py` and `vehicle.py`: speed/drift profiles, feasibility checks, integration.
-5. `simulator/mistakes.py`, `tandem.py`.
-6. `simulator/camera.py`: projection, exact homography, parallax check, timing jitter/drops.
-7. `simulator/export.py`, `scenarios.py`, `cli.py` (`rcdrift sim run`).
-8. Optional `render.py` (top-down raster) only if needed for Phase 6 plumbing.
+## Phase 2 — done (2026-12-14)
+Delivered as described in `docs/simulator.md`. Deviations from the spec are listed in
+`docs/simulator-spec.md`. Gate G2 evidence is in `BUILD_STATUS.md`.
 
-Dependencies: numpy (installed). No new dependencies are expected. If SciPy becomes necessary,
-record it in `docs/licensing.md` first (BSD-3, $0).
+## Phase 3 (next): production camera calibration — breakdown and order
+1. Licence check and record OpenCV (`opencv-python-headless`, Apache-2.0; check the wheel's
+   bundled FFmpeg/LGPL) in `docs/licensing.md` before adding it, or implement DLT in numpy first.
+2. `engine/calibration`: normalised DLT homography and RANSAC from point correspondences, with
+   reprojection and **hold-out** RMSE. Test with `cameras/calibration_fixture_*.json` from the
+   simulator (synthetic, known answer: recover the exact homography to < 1 mm).
+3. Intrinsics + distortion handling (undistort before homography); round-trip tests against
+   `simulator/camera.py`.
+4. Camera pose (extrinsics) from the homography + intrinsics, giving camera height and the
+   parallax correction `d·h/(H−h)`, validated against the simulator's roof projections.
+5. Marker/manual-point workflow data model; camera-movement detection via reference-image
+   hash/features.
+6. Real data (T3): measured floor layout with printed markers on the owner's camera.
+   **Blocked until a real setup is available.**
 
 ## Parallel-safe work (can start any time)
 - Collect **permissioned** real footage: ask local tracks or clubs for overhead clips with

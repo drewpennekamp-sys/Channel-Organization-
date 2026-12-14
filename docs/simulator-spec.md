@@ -1,6 +1,22 @@
 # Mathematical drift simulator: specification (Phase 2)
 
-Status: **specified, not implemented.** This is the contract for the next milestone.
+Status: **implemented (Phase 2, 2026-12-14).** This file is the original specification, kept
+for traceability. The as-built documentation is `simulator.md`. Where the build differs from the
+specification, the table below says how and why.
+
+## As-built deviations from this specification
+| Spec item | As built | Reason |
+|---|---|---|
+| Package layout (`track.py`, `tandem.py`, `mistakes.py`; `rcdrift sim run`) | `tracks.py`, `driver.py`, `scenarios.py` (tandem + mistakes are scenario builders), `ground_truth.py`, `events.py`, `observations.py`; CLI `rcdrift simulate --scenario ...` | the Phase 2 work order asked for `rcdrift simulate`; mistakes are expressed as profile changes per scenario |
+| Integrate `s` with a 1 ms sub-step | progress is closed form (piecewise-linear rate), so no integration is needed | exact ground truth, no drift (ADR-009) |
+| Speed/lateral-acceleration and β-rate limits *enforced* | **reported** per run (`FeasibilityReport`); only line fold-over is rejected | the spin-out scenario must exceed normal limits deliberately. Envelope is regression-tested |
+| Optional clothoid smoothing | always on (0.6 m centred transitions) | needed for continuous speed on offset lines (ADR-010) |
+| Procedural generator: radius [0.6, 3.0], sweep [30°, 180°] | radius [1.0, 3.0], sweeps [40°, 130°] plus one closing arc of 30°–200°, straights [0.8, 3.0] m, point-symmetric closure, validated | guarantees exact closure and drivable widths |
+| Raster `frames/` (numpy) | matplotlib bird's-eye + camera PNG/GIF (optional `viz` extra) | a human-readable check was the actual need. A raster for perception plumbing is deferred to Phase 6 |
+| `ground_truth.jsonl`, `camera.json` at the run root | sub-directories `track/`, `cameras/`, `ground_truth/`, `observations/` + CSV mirrors | keeps the oracle and observations visibly apart (ADR-012) |
+| Event names (`STRAIGHTENING`, `SPINOUT`, `CLIP_MISS`, ...) | factual `MeasurementEventKind` (low drift angle, spin threshold, zone enter/exit, boundary violation, footprint overlap ...) | events describe measurements, not judgements. A "missed clip" is the absence of a zone entry |
+| Catalogue names (§8) | 12 solo + 10 tandem scenarios listed in `simulator.md` | Phase 2 work order defined the scenario list |
+| `angled_camera_parallax` scenario | `rcdrift simulate --parallax` + per-frame roof/ground projections for every run | parallax applies to every run, not one scenario |
 
 ## Purpose
 Produce runs with **exact ground truth** to test tracking, measurement, reference-line and
@@ -10,7 +26,7 @@ real-world accuracy.
 
 Non-goals for Phase 2: photorealism, tyre/suspension dynamics, Blender rendering, ML training.
 
-## Package layout (to create)
+## Package layout (as originally specified; see deviations above)
 ```
 src/rcdrift/simulator/
   rng.py          seeded sub-stream factory

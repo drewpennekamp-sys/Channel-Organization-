@@ -13,7 +13,7 @@ from typing import Annotated
 
 from pydantic import AfterValidator, BaseModel, ConfigDict, Field, field_validator
 
-CONTRACT_SCHEMA_VERSION = "0.1.0"
+CONTRACT_SCHEMA_VERSION = "0.2.0"
 _MAJOR = CONTRACT_SCHEMA_VERSION.split(".")[0]
 
 
@@ -79,6 +79,20 @@ class MeasurementSource(StrEnum):
     INTERPOLATED = "interpolated"
     MANUAL = "manual"
     SIMULATOR_GROUND_TRUTH = "simulator_ground_truth"
+
+
+class TimeDomain(StrEnum):
+    """Which clock a timestamp belongs to. Never difference timestamps across domains.
+
+    - SIMULATION: integer ns since the start of a simulated scenario (exact, synthetic).
+    - MEDIA: presentation time inside one recorded file (per file, starts near 0).
+    - CAPTURE_MONOTONIC: a live machine's monotonic clock; its epoch is arbitrary and is
+      only meaningful within one capture session on one machine.
+    """
+
+    SIMULATION = "simulation"
+    MEDIA = "media"
+    CAPTURE_MONOTONIC = "capture_monotonic"
 
 
 class ReviewStatus(StrEnum):

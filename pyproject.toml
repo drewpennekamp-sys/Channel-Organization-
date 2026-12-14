@@ -4,7 +4,7 @@ build-backend = "hatchling.build"
 
 [project]
 name = "rcdrift"
-version = "0.1.0"
+version = "0.2.0"
 description = "RC drift judging engine: calibrated vision measurements + deterministic scoring (pre-alpha)."
 readme = "README.md"
 requires-python = ">=3.11,<3.14"
@@ -15,6 +15,9 @@ dependencies = [
 ]
 
 [project.optional-dependencies]
+viz = [
+  "matplotlib>=3.8",      # PSF-based Matplotlib licence (BSD-compatible); pulls Pillow (MIT-CMU)
+]
 dev = [
   "pytest>=8",            # MIT
   "ruff>=0.6",            # MIT

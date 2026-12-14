@@ -9,6 +9,7 @@ from pydantic import Field, model_validator
 
 from rcdrift.contracts.base import (
     Contract,
+    DataOrigin,
     Identifier,
     NonNegMetres,
     Point2,
@@ -100,7 +101,17 @@ class TrackMap(Contract):
     clipping_zones: tuple[ClippingZone, ...] = ()
     gates: tuple[CourseGate, ...] = ()
     centerline: tuple[Point2, ...] | None = Field(default=None, min_length=2)
+    centerline_closed: bool = Field(
+        default=False, description="True if the route loops (last point joins the first)."
+    )
+    centerline_width_left_m: tuple[PosMetres, ...] | None = Field(
+        default=None, description="Per-centerline-point distance to the left edge (0.2.0)."
+    )
+    centerline_width_right_m: tuple[PosMetres, ...] | None = Field(
+        default=None, description="Per-centerline-point distance to the right edge (0.2.0)."
+    )
     nominal_width_m: PosMetres | None = None
+    origin: DataOrigin | None = Field(default=None, description="None = not recorded (0.1.0).")
     course_direction: Literal["clockwise", "counterclockwise", "unspecified"] = "unspecified"
     direction_confirmed: bool = False
     status: TrackMapStatus = TrackMapStatus.DRAFT
@@ -108,6 +119,11 @@ class TrackMap(Contract):
     @model_validator(mode="after")
     def _check(self) -> TrackMap:
         unique_ids([b.boundary_id for b in self.boundaries], "boundary")
+        for widths in (self.centerline_width_left_m, self.centerline_width_right_m):
+            if widths is not None and (
+                self.centerline is None or len(widths) != len(self.centerline)
+            ):
+                raise ValueError("per-point widths must match the centerline length")
         unique_ids([z.zone_id for z in self.clipping_zones], "clipping zone")
         unique_ids([g.gate_id for g in self.gates], "gate")
         if self.status is TrackMapStatus.APPROVED:

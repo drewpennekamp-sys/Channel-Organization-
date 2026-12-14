@@ -146,3 +146,15 @@ class VehicleTrack(Contract):
         if self.review_intervals and self.identity_status is IdentityStatus.CONFIRMED:
             raise ValueError("a track with open review intervals cannot be CONFIRMED")
         return self
+
+
+class VehicleFootprint(Contract):
+    """Plan-view rectangle of a vehicle in world metres (schema 0.2.0)."""
+
+    center_m: Point2
+    heading_rad: Radians
+    length_m: PosMetres
+    width_m: PosMetres
+    corners_m: tuple[Point2, Point2, Point2, Point2] = Field(
+        description="front-left, front-right, rear-right, rear-left"
+    )

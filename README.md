@@ -3,10 +3,11 @@
 Software that judges RC drift competitions automatically. It uses stationary elevated cameras,
 calibrated computer-vision measurements and deterministic, explainable scoring.
 
-> **Status: pre-alpha foundation (Phase 1).** What exists today is the core maths library,
-> typed data contracts, tests and the engineering documentation. **No camera input, car
-> detection, tracking, track mapping or scoring exists yet.** See `BUILD_STATUS.md` for the
-> verified state.
+> **Status: pre-alpha (Phase 2 complete).** What exists today: the core maths library (including
+> exact footprint and course geometry), typed data contracts, a deterministic **synthetic**
+> drift simulator for testing, tests and engineering docs. **No camera input, car
+> detection, tracking, track mapping or scoring exists yet.** Simulator output is synthetic
+> and says nothing about real-world accuracy. See `BUILD_STATUS.md` for the verified state.
 
 ## Quick start
 
@@ -26,6 +27,17 @@ uv venv .venv -p 3.12 && uv pip install -p .venv -e ".[dev]"
 scripts/check.sh            # ruff + mypy --strict + pytest + smoke
 ```
 
+### Mathematical simulator (synthetic test data)
+```bash
+rcdrift simulate --list-scenarios          # 12 solo + 10 tandem scenarios
+rcdrift simulate --list-tracks             # 6 library tracks + seeded procedural
+rcdrift simulate --scenario tandem_contact --seed 0 --fps 60 --export out/
+uv pip install -p .venv -e ".[viz]"        # optional: matplotlib for --render
+rcdrift simulate --scenario solo_reference --track technical --export out/ --render
+rcdrift simulate --parallax                # camera-height parallax experiment
+```
+Details: `docs/simulator.md`. Example renders: `docs/examples/`.
+
 `rcdrift smoke` computes real results (distances, angle wrapping, non-uniform-timestep
 velocity, drift angle, course progress, contract round-trip) and compares them with
 hand-derived expected values. It exits with code 1 on any mismatch.
@@ -33,11 +45,15 @@ hand-derived expected values. It exits with code 1 on any mismatch.
 ## Repository map
 | Path | What |
 |---|---|
-| `src/rcdrift/core/` | Pure maths: units, angles, geometry, kinematics |
-| `src/rcdrift/contracts/` | Versioned, validated data contracts between components |
-| `src/rcdrift/cli.py` | `rcdrift smoke`, `rcdrift version` |
-| `tests/` | pytest suite (unit, contract, repeatability, architecture rules) |
-| `docs/` | architecture, coordinate system, contracts, validation, licensing, simulator spec |
+| `src/rcdrift/core/` | Pure maths: units, angles, geometry, kinematics, polygons, footprints, course geometry |
+| `src/rcdrift/contracts/` | Versioned, validated data contracts between components (schema 0.2.0) |
+| `src/rcdrift/engine/measurement/` | Progress tracker (windowed, ambiguity-aware) |
+| `src/rcdrift/simulator/` | Synthetic testing oracle: tracks, kinematics, scenarios, corruption, camera, export |
+| `src/rcdrift/interfaces.py` | Protocols for independent optimiser / measurement / scoring work |
+| `src/rcdrift/cli.py` | `rcdrift smoke`, `rcdrift version`, `rcdrift simulate` |
+| `tests/` | pytest suite (unit, contract, simulator, determinism, architecture rules) |
+| `benchmarks/` | measured simulator benchmarks (`docs/benchmarks.md`) |
+| `docs/` | architecture, coordinate system, contracts, validation, licensing, simulator, integration |
 | `AGENTS.md` / `CLAUDE.md` | Permanent rules for coding agents |
 | `BUILD_PLAN.md` / `BUILD_STATUS.md` | Roadmap with gates / current verified state |
 

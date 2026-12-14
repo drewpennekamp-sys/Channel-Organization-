@@ -1,0 +1,96 @@
+{
+  "origin": "synthetic simulator benchmark",
+  "environment": {
+    "python": "3.12.3",
+    "platform": "Linux-6.18.44-fc-v1607-x86_64-with-glibc2.39",
+    "machine": "x86_64",
+    "processor": "x86_64",
+    "cpu_count": 4,
+    "memory_gib": 15.7,
+    "gpu": "none used",
+    "numpy": "2.5.5",
+    "rcdrift": "0.2.0",
+    "simulator": "0.2.0"
+  },
+  "repeat": 5,
+  "simulation": [
+    {
+      "scenario": "solo_reference",
+      "fps": 30,
+      "frames": 245,
+      "sim_seconds": 8.167,
+      "runtime_s_median": 0.2919,
+      "frames_per_s": 839.4,
+      "truth_only_runtime_s_median": 0.283,
+      "realtime_factor": 27.98
+    },
+    {
+      "scenario": "solo_reference",
+      "fps": 60,
+      "frames": 490,
+      "sim_seconds": 8.167,
+      "runtime_s_median": 0.5415,
+      "frames_per_s": 904.9,
+      "truth_only_runtime_s_median": 0.5229,
+      "realtime_factor": 15.08
+    },
+    {
+      "scenario": "tandem_matched",
+      "fps": 30,
+      "frames": 263,
+      "sim_seconds": 8.767,
+      "runtime_s_median": 0.6092,
+      "frames_per_s": 431.7,
+      "truth_only_runtime_s_median": 0.5977,
+      "realtime_factor": 14.39
+    },
+    {
+      "scenario": "tandem_matched",
+      "fps": 60,
+      "frames": 525,
+      "sim_seconds": 8.75,
+      "runtime_s_median": 1.1897,
+      "frames_per_s": 441.3,
+      "truth_only_runtime_s_median": 1.1686,
+      "realtime_factor": 7.36
+    }
+  ],
+  "geometry": {
+    "footprint_distance_us_per_pair": 149.24,
+    "course_samples": 296,
+    "global_projection_us_per_query": 65.32,
+    "progress_tracker_us_per_update": 118.91
+  },
+  "export": {
+    "scenario": "tandem_contact",
+    "fps": 60,
+    "frames": 525,
+    "serialise_s_median": 0.1809,
+    "write_s_median": 0.1883,
+    "total_bytes": 4038985,
+    "file_bytes": {
+      "cameras/angled.json": 2008,
+      "cameras/calibration_fixture_angled.json": 5200,
+      "cameras/calibration_fixture_overhead.json": 5823,
+      "cameras/overhead.json": 1904,
+      "ground_truth/corruption_log.json": 521,
+      "ground_truth/events.jsonl": 17393,
+      "ground_truth/frames.jsonl": 2142864,
+      "ground_truth/pairs.csv": 62917,
+      "ground_truth/projections.jsonl": 717827,
+      "ground_truth/states.csv": 324620,
+      "manifest.json": 4066,
+      "observations/observations.csv": 117083,
+      "observations/observations.jsonl": 535681,
+      "track/course_samples.csv": 21720,
+      "track/track_map.json": 79358
+    }
+  },
+  "memory": {
+    "scenario": "tandem_matched",
+    "fps": 60,
+    "frames": 525,
+    "tracemalloc_peak_mib": 9.87,
+    "note": "Python allocations only (tracemalloc), including observations"
+  }
+}
